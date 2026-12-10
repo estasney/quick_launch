@@ -38,19 +38,29 @@ pub fn spawn_script_in_terminal(script_path: &Path) -> io::Result<()> {
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("ps1"));
 
-        let mut command = if is_powershell_script {
-            let mut command = Command::new("powershell");
-            command.args(["-NoExit", "-File"]).arg(script_path);
-            command
+        if is_powershell_script {
+            let spawn_powershell = |program: &str| {
+                Command::new(program)
+                    .args(["-NoExit", "-File"])
+                    .arg(script_path)
+                    .creation_flags(CREATE_NEW_CONSOLE)
+                    .spawn()
+            };
+            // PowerShell 7 is an optional install. Windows PowerShell 5.1 is always present.
+            match spawn_powershell("pwsh") {
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                    spawn_powershell("powershell")?
+                }
+                spawn_result => spawn_result?,
+            };
         } else {
             // cmd removes the outer pair of quotes. The inner pair protects spaces and `&`.
-            let mut command = Command::new("cmd");
-            command
+            Command::new("cmd")
                 .arg("/K")
-                .raw_arg(format!("\"\"{}\"\"", script_path.display()));
-            command
-        };
-        command.creation_flags(CREATE_NEW_CONSOLE).spawn()?;
+                .raw_arg(format!("\"\"{}\"\"", script_path.display()))
+                .creation_flags(CREATE_NEW_CONSOLE)
+                .spawn()?;
+        }
     }
 
     #[cfg(target_os = "macos")]

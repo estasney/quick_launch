@@ -5,7 +5,8 @@ Launch a GUI that reads a configurable directory, scans for executable files and
 ## Windows
 
 Files with the extensions `exe`, `cmd`, `bat`, `com` and `ps1` show as buttons.
-A `ps1` file runs in Windows PowerShell. The other files run in `cmd`.
+A `ps1` file runs in PowerShell 7 (`pwsh`) if it is installed, otherwise in Windows PowerShell.
+The other files run in `cmd`.
 The default script directory is `%LOCALAPPDATA%\quick_launch`.
 
 ## Releases
