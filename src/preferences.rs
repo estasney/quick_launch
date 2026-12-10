@@ -15,7 +15,11 @@ pub struct AppPreferences {
 }
 
 fn get_default_script_dir() -> PathBuf {
-    dirs::executable_dir().unwrap().join(APP_ID)
+    // Only Linux defines a per-user executable directory.
+    dirs::executable_dir()
+        .or_else(dirs::data_local_dir)
+        .expect("The OS must provide a per-user data directory")
+        .join(APP_ID)
 }
 
 impl AppPreferences {

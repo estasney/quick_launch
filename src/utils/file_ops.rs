@@ -15,7 +15,7 @@ pub fn is_executable(path: &Path) -> bool {
 
     #[cfg(windows)]
     {
-        let executable_extensions = ["exe", "cmd", "bat", "com"];
+        let executable_extensions = ["exe", "cmd", "bat", "com", "ps1"];
         path.extension()
             .and_then(|ext| ext.to_str())
             .map(|ext| executable_extensions.contains(&ext.to_lowercase().as_str()))
