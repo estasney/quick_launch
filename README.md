@@ -19,12 +19,18 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ## Releases
 
 GitHub Actions builds the Linux binary and the Windows exe for each pull request and each push to `master`.
-A pushed tag that starts with `v` also publishes a GitHub release with both files:
 
-```bash
-git tag v0.4.0
-git push origin v0.4.0
-```
+A merged pull request that changes the app publishes a GitHub release with both files.
+The label on the pull request selects the version bump:
+
+| Label               | Example        |
+|---------------------|----------------|
+| `major`             | 0.3.0 to 1.0.0 |
+| `minor`             | 0.3.0 to 0.4.0 |
+| `patch` or no label | 0.3.0 to 0.3.1 |
+
+The workflow commits the new version to `master` and tags the commit.
+A pull request that changes only the README or a workflow publishes nothing.
 
 ## Desktop
 
