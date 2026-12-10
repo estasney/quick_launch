@@ -25,6 +25,16 @@ impl QuickLaunchApp {
             .clone()
             .unwrap_or_else(|| app_preferences.default_script_dir.clone());
 
+        // A first run has no default directory yet. The "Open Script Folder" button needs one.
+        if target_directory == app_preferences.default_script_dir
+            && let Err(error) = std::fs::create_dir_all(&target_directory)
+        {
+            eprintln!(
+                "Failed to create the default script directory {}: {error}",
+                target_directory.display()
+            );
+        }
+
         let usage_stats = UsageStats::load();
         let mut root_folder = build_tree(&target_directory);
         root_folder.sort_by_usage(&|path| usage_stats.get(path));

@@ -3,8 +3,13 @@ name: Build
 on:
   push:
     branches: [master]
-    tags: ["v*"]
   pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build. Empty means the ref of the event.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -22,8 +27,11 @@ jobs:
             binary: quick_launch.exe
             asset: quick_launch-windows-x86_64.exe
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - run: cargo build --release --locked
       - run: cp "target/release/${{ matrix.binary }}" "${{ matrix.asset }}"
         shell: bash
@@ -32,18 +40,3 @@ jobs:
           name: ${{ matrix.asset }}
           path: ${{ matrix.asset }}
           if-no-files-found: error
-
-  release:
-    if: github.ref_type == 'tag'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          path: dist
-          merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
-        env:
-          GH_TOKEN: ${{ github.token }}

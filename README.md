@@ -7,7 +7,14 @@ Launch a GUI that reads a configurable directory, scans for executable files and
 Files with the extensions `exe`, `cmd`, `bat`, `com` and `ps1` show as buttons.
 A `ps1` file runs in PowerShell 7 (`pwsh`) if it is installed, otherwise in Windows PowerShell.
 The other files run in `cmd`.
-The default script directory is `%LOCALAPPDATA%\quick_launch`.
+The default script directory is `%USERPROFILE%\quick_launch`.
+
+Windows PowerShell blocks `ps1` files by default. The app does not bypass that policy.
+Run this command one time to permit local scripts:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
 ## Releases
 
