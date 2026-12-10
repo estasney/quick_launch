@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build. Empty means the ref of the event.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            binary: quick_launch
+            asset: quick_launch-linux-x86_64
+          - os: windows-latest
+            binary: quick_launch.exe
+            asset: quick_launch-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - run: cargo build --release --locked
+      - run: cp "target/release/${{ matrix.binary }}" "${{ matrix.asset }}"
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error

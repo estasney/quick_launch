@@ -1,3 +1,6 @@
+// Release builds on Windows do not open a console window next to the GUI.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod gui;
 mod preferences;
 mod usage_stats;
